@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 
 from borrowings.models import Borrowing
 from books.models import Book
@@ -16,6 +17,23 @@ from borrowings.serializers import (
 )
 
 
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="is_active", type=bool, description="Filter by active status."
+            ),
+            OpenApiParameter(
+                name="user_id", type=int, description="Filter by user ID (admin only)."
+            ),
+        ]
+    ),
+    return_book=extend_schema(
+        description="Return a borrowed book. Only its owner or an admin can return it.",
+        request=None,
+        responses={200: BorrowingSerializer},
+    ),
+)
 class BorrowingsViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -59,9 +77,7 @@ class BorrowingsViewSet(
 
             if user_id is not None:
                 if not user_id.isdigit() or int(user_id) < 1:
-                    raise ValidationError(
-                        {"user_id": "Enter a positive integer"}
-                    )
+                    raise ValidationError({"user_id": "Enter a positive integer"})
                 queryset = queryset.filter(user_id=int(user_id))
 
         is_active = params.get("is_active")
@@ -71,9 +87,7 @@ class BorrowingsViewSet(
             if value not in ("true", "false"):
                 raise ValidationError({"is_active": "Use true or false."})
 
-            queryset = queryset.filter(
-                actual_return_date__isnull=(value == "true")
-            )
+            queryset = queryset.filter(actual_return_date__isnull=(value == "true"))
 
         return queryset
 
