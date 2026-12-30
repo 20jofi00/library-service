@@ -45,23 +45,23 @@ The server runs at `http://127.0.0.1:8000/`. This configuration is for local dev
 - OpenAPI schema: `http://127.0.0.1:8000/api/schema/`
 - Django admin: `http://127.0.0.1:8000/admin/`
 
-Register with `POST /api/users/`, then send your email and password to `POST /api/users/token/`. Use the returned access token in the HTTP header `Authorization: Bearer <access_token>`. In Swagger, use **Authorize** to enter the access token. Refresh an access token with `POST /api/users/token/refresh/`.
+Register with `POST /api/users/`, then send your email and password to `POST /api/users/token/`. Use the returned access token in the HTTP header `Authorize: Bearer <access_token>`. In Swagger, click **Authorize** and enter the token as `Bearer <access_token>`. Refresh an access token with `POST /api/users/token/refresh/`.
 
 ## Endpoints
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| POST | `/api/users/` | Register a user |
-| POST | `/api/users/token/` | Obtain access and refresh tokens |
-| POST | `/api/users/token/refresh/` | Refresh an access token |
-| POST | `/api/users/token/verify/` | Verify a token |
-| GET, PUT, PATCH | `/api/users/me/` | View or edit your profile |
-| GET | `/api/books/`, `/api/books/<id>/` | View the book catalog; public |
-| POST | `/api/books/` | Add a book; admin only |
-| PUT, PATCH, DELETE | `/api/books/<id>/` | Edit or delete a book; admin only |
-| GET | `/api/borrowings/`, `/api/borrowings/<id>/` | View borrowings |
-| POST | `/api/borrowings/` | Borrow an available book |
-| POST | `/api/borrowings/<id>/return/` | Return a book |
+| Method             | Endpoint                                    | Purpose                           |
+| ------------------ | ------------------------------------------- | --------------------------------- |
+| POST               | `/api/users/`                               | Register a user                   |
+| POST               | `/api/users/token/`                         | Obtain access and refresh tokens  |
+| POST               | `/api/users/token/refresh/`                 | Refresh an access token           |
+| POST               | `/api/users/token/verify/`                  | Verify a token                    |
+| GET, PUT, PATCH    | `/api/users/me/`                            | View or edit your profile         |
+| GET                | `/api/books/`, `/api/books/<id>/`           | View the book catalog; public     |
+| POST               | `/api/books/`                               | Add a book; admin only            |
+| PUT, PATCH, DELETE | `/api/books/<id>/`                          | Edit or delete a book; admin only |
+| GET                | `/api/borrowings/`, `/api/borrowings/<id>/` | View borrowings                   |
+| POST               | `/api/borrowings/`                          | Borrow an available book          |
+| POST               | `/api/borrowings/<id>/return/`              | Return a book                     |
 
 Regular users can see and return their own borrowings. Staff users can see and return all borrowings. Books and users referenced by a borrowing are protected from deletion.
 

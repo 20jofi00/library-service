@@ -87,3 +87,22 @@ class UserTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
+
+    def test_authentication_with_authorize_header(self):
+        response = self.client.post(
+            "/api/users/token/",
+            {
+                "email": "user@example.com",
+                "password": "Strong-pass-123!",
+            },
+            format="json",
+        )
+
+        access_token = response.data["access"]
+
+        self.client.credentials(HTTP_AUTHORIZE=f"Bearer {access_token}")
+
+        response = self.client.get("/api/users/me/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["email"], self.user.email)
