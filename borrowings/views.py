@@ -1,7 +1,15 @@
 from rest_framework import mixins, viewsets
 from rest_framework.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
 
 from borrowings.models import Borrowing
+from books.models import Book
 from borrowings.serializers import (
     BorrowingCreateSerializer,
     BorrowingSerializer,
@@ -16,6 +24,28 @@ class BorrowingsViewSet(
 ):
     serializer_class = BorrowingSerializer
     queryset = Borrowing.objects.select_related("user", "book")
+
+    @action(detail=True, methods=["post"], url_path="return")
+    def return_book(self, request, pk=None):
+        with transaction.atomic():
+            borrowing = get_object_or_404(
+                self.get_queryset().select_for_update(),
+                pk=pk,
+            )
+
+            if borrowing.actual_return_date:
+                raise ValidationError("Book already returned.")
+
+            borrowing.actual_return_date = timezone.localdate()
+            borrowing.save(update_fields=["actual_return_date"])
+
+            Book.objects.filter(pk=borrowing.book_id).update(
+                inventory=F("inventory") + 1
+            )
+            borrowing.book.refresh_from_db()
+
+        serializer = BorrowingSerializer(borrowing)
+        return Response(serializer.data)
 
     def get_queryset(self):
         queryset = super().get_queryset()
